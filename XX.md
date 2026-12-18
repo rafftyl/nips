@@ -73,10 +73,11 @@ Using `L` / `l` allows relays to filter connections by predicate (`#l: ["builds-
 
 #### Minimal Generic Core Vocabulary (`"relation"` namespace)
 
-To stay small, universal, and domain-neutral, the built-in `"relation"` namespace defines only six generic predicates. Clients SHOULD support these fallback predicates and render their natural inverse when viewing the `"to"` endpoint:
+To stay small, universal, and domain-neutral, the built-in `"relation"` namespace defines only seven generic predicates. Clients SHOULD support these fallback predicates and render their natural inverse when viewing the `"to"` endpoint:
 
 | Category | `l` Predicate | Directed? | Label on `"from"` node | Inverse label on `"to"` node |
 |---|---|---|---|---|
+| **Equivalence** | `same-as` | No (`member`) | Same as | Same as |
 | **Derivative** | `builds-on` | Yes | Builds on | Built upon by |
 | **Derivative** | `inspired-by` | Yes | Inspired by | Inspired |
 | **Associative** | `similar-to` | No (`member`) | Similar to | Similar to |
@@ -84,7 +85,7 @@ To stay small, universal, and domain-neutral, the built-in `"relation"` namespac
 | **Associative** | `related` | No (`member`) | Related to | Related to |
 | **Curation** | `trail` | No (`member`) | Part of trail | Part of trail |
 
-If no `l` tag is present, clients SHOULD default to `"related"`.
+`same-as` asserts that two or more endpoints represent the same underlying work, file, or entity across platforms or storage layers (for example, linking a streaming track to a direct download URL, BitTorrent infohash, archive snapshot, or mirror). If no `l` tag is present, clients SHOULD default to `"related"`.
 
 Domain-specific predicates — such as epistemic/discourse relations (`supports`, `contradicts`, `cites`, `replicates`, `refutes`), musicology (`samples`, `covers`, `live-rendition-of`), film motifs, or legal citations — intentionally live outside the core namespace as unauthoritative, community-maintained `kind:39803` vocabulary packs.
 
