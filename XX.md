@@ -73,10 +73,11 @@ Using `L` / `l` allows relays to filter connections by predicate (`#l: ["builds-
 
 #### Minimal Generic Core Vocabulary (`"relation"` namespace)
 
-To stay small, universal, and domain-neutral, the built-in `"relation"` namespace defines only seven generic predicates. Clients SHOULD support these fallback predicates and render their natural inverse when viewing the `"to"` endpoint:
+To stay small, universal, and domain-neutral, the built-in `"relation"` namespace defines only eight generic predicates. Clients SHOULD support these fallback predicates and render their natural inverse when viewing the `"to"` endpoint:
 
 | Category | `l` Predicate | Directed? | Label on `"from"` node | Inverse label on `"to"` node |
 |---|---|---|---|---|
+| **Attribution** | `created-by` | Yes | Created by | Created |
 | **Equivalence** | `same-as` | No (`member`) | Same as | Same as |
 | **Derivative** | `builds-on` | Yes | Builds on | Built upon by |
 | **Derivative** | `inspired-by` | Yes | Inspired by | Inspired |
@@ -84,6 +85,8 @@ To stay small, universal, and domain-neutral, the built-in `"relation"` namespac
 | **Associative** | `reminds-of` | Yes | Reminds of | Reminded by |
 | **Associative** | `related` | No (`member`) | Related to | Related to |
 | **Curation** | `trail` | No (`member`) | Part of trail | Part of trail |
+
+`created-by` attributes a work (`"from"` — preferring stable [NIP-73](73.md) identifiers such as `doi:`, `isbn:`, `youtube:video:`, or `isrc:` when available, with the page URL optionally attached as a `"context"` hint) to its Nostr creator pubkey(s) (`"to"` `p` tag(s); multiple `"to"` tags MAY be used for co-authors). Clients SHOULD distinguish **self-claimed** attributions (`event.pubkey` matches a `"to"` creator pubkey) from **third-party attributions**, and MAY surface [NIP-25](25.md) `+`/`-` reactions from the viewer's Web of Trust (excluding the signer) as peer corroboration or dispute signals. Fine-grained credit roles (such as `edited-by`, `translated-by`, `supervised-by`, or `performed-by`) belong in custom `kind:39803` vocabulary packs.
 
 `same-as` asserts that two or more endpoints represent the same underlying work, file, or entity across platforms or storage layers (for example, linking a streaming track to a direct download URL, BitTorrent infohash, archive snapshot, or mirror). If no `l` tag is present, clients SHOULD default to `"related"`.
 
