@@ -66,25 +66,18 @@ Connection events SHOULD specify a relation predicate using [NIP-32](32.md) `L` 
 
 ```json
 ["L", "relation"],
-["l", "contradicts", "relation"]
+["l", "builds-on", "relation"]
 ```
 
-Using `L` / `l` allows relays to filter connections by predicate (`#l: ["contradicts"]`) and allows specialized communities to plug in custom reverse-DNS namespaces (e.g. `["L", "org.discoursegraph.relation"]`) without modifying this NIP.
+Using `L` / `l` allows relays to filter connections by predicate (`#l: ["builds-on"]` or `#l: ["contradicts"]`) and allows specialized communities to publish unauthoritative domain vocabularies (`kind:39803`) or reverse-DNS namespaces (e.g. `["L", "org.discoursegraph.relation"]`) without modifying this NIP.
 
-#### Recommended Core Vocabulary (`"relation"` namespace)
+#### Minimal Generic Core Vocabulary (`"relation"` namespace)
 
-Clients SHOULD support these human-friendly core predicates and render their natural inverse when viewing the `"to"` endpoint:
+To stay small, universal, and domain-neutral, the built-in `"relation"` namespace defines only six generic predicates. Clients SHOULD support these fallback predicates and render their natural inverse when viewing the `"to"` endpoint:
 
 | Category | `l` Predicate | Directed? | Label on `"from"` node | Inverse label on `"to"` node |
 |---|---|---|---|---|
-| **Epistemic** | `supports` | Yes | Supports | Supported by |
-| **Epistemic** | `contradicts` | Yes | Contradicts | Contradicted by |
-| **Epistemic** | `cites` | Yes | Cites / Sources | Cited by |
-| **Epistemic** | `explains` | Yes | Explains | Explained by |
-| **Epistemic** | `summarizes` | Yes | Summarizes | Summarized by |
-| **Epistemic** | `updates` | Yes | Updates / Supersedes | Updated by |
 | **Derivative** | `builds-on` | Yes | Builds on | Built upon by |
-| **Derivative** | `samples` | Yes | Samples / Covers | Sampled by |
 | **Derivative** | `inspired-by` | Yes | Inspired by | Inspired |
 | **Associative** | `similar-to` | No (`member`) | Similar to | Similar to |
 | **Associative** | `reminds-of` | Yes | Reminds of | Reminded by |
@@ -92,6 +85,8 @@ Clients SHOULD support these human-friendly core predicates and render their nat
 | **Curation** | `trail` | No (`member`) | Part of trail | Part of trail |
 
 If no `l` tag is present, clients SHOULD default to `"related"`.
+
+Domain-specific predicates — such as epistemic/discourse relations (`supports`, `contradicts`, `cites`, `replicates`, `refutes`), musicology (`samples`, `covers`, `live-rendition-of`), film motifs, or legal citations — intentionally live outside the core namespace as unauthoritative, community-maintained `kind:39803` vocabulary packs.
 
 #### Extensible Relation Vocabularies (`kind:39803`)
 
@@ -154,7 +149,7 @@ Because every endpoint uses standard single-letter tags, clients discover connec
 
 ## Examples
 
-### 1. Directed Edge: Video Clip Contradicting an Article Highlight
+### 1. Directed Edge: Video Clip Contradicting an Article Highlight (via `kind:39803` Epistemic Pack)
 
 ```json
 {
@@ -165,13 +160,13 @@ Because every endpoint uses standard single-letter tags, clients discover connec
     ["e", "e5f6a7b8...article-hl-9802-id", "wss://relay.example", "to", "2222...author-pubkey"],
     ["i", "youtube:video:dQw4w9WgXcQ", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "context"],
     ["r", "https://example.com/original-essay", "context"],
-    ["L", "relation"],
-    ["l", "contradicts", "relation"]
+    ["L", "39803:<vocab-author-pubkey>:epistemic"],
+    ["l", "contradicts", "39803:<vocab-author-pubkey>:epistemic"]
   ]
 }
 ```
 
-### 2. Cross-Platform Music Edge (NIP-73 External IDs)
+### 2. Cross-Platform Music Edge (NIP-73 External IDs + `kind:39803` Vocabulary)
 
 ```json
 {
@@ -180,8 +175,8 @@ Because every endpoint uses standard single-letter tags, clients discover connec
   "tags": [
     ["i", "isrc:USRC17607839", "https://tidal.com/browse/track/48337450", "from"],
     ["i", "isrc:GBAYE7900123", "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT", "to"],
-    ["L", "relation"],
-    ["l", "samples", "relation"]
+    ["L", "39803:<vocab-author-pubkey>:music-annotation"],
+    ["l", "samples", "39803:<vocab-author-pubkey>:music-annotation"]
   ]
 }
 ```
