@@ -36,7 +36,7 @@ All endpoint tags use standard single-letter names so relays index them natively
 | `e` | `["e", "<event-id>", "<relay-url>", "<role>", "<pubkey>"]` | Regular Nostr event (e.g., `kind:9802` highlight/media clip, `kind:1`, `kind:1111`, `kind:9803`). `<relay-url>` MAY be `""`. `<pubkey>` is OPTIONAL but RECOMMENDED for outbox-model discovery ([NIP-10](10.md)). |
 | `a` | `["a", "<kind>:<pubkey>:<d-tag>", "<relay-url>", "<role>"]` | Addressable Nostr event (e.g., `kind:30023` article, `kind:30818` wiki). `<relay-url>` MAY be `""`. |
 | `r` | `["r", "<normalized-url>", "<role>"]` | Canonical HTTP(S) URL (without tracking parameters or unnecessary fragments), following [NIP-84](84.md). |
-| `i` | `["i", "<external-id>", "<url-hint>", "<role>"]` | External Content ID per [NIP-73](73.md) (e.g., `doi:...`, `isbn:...`, `podcast:item:guid:...`, `youtube:video:...`, `spotify:track:...`, `isrc:...`, `web:domain:<hostname>`). `<url-hint>` MAY be `""` so `<role>` always occupies index 3. |
+| `i` | `["i", "<external-id>", "<url-hint>", "<role>"]` | External Content ID per [NIP-73](73.md) (e.g., `doi:...`, `isbn:...`, `podcast:item:guid:...`, `youtube:video:...`, `spotify:track:...`, `isrc:...`, `web:domain:<hostname>`). `<url-hint>` MAY be `""` so `<role>` always occupies index 3. Because relay `#i` queries are case-sensitive, publishers SHOULD use canonical [NIP-73](73.md) normalization (e.g., lowercase DOIs such as `doi:10.48550/arxiv.2601.00001`, hyphenless ISBN-13s, lowercase hostnames). |
 | `p` | `["p", "<pubkey-hex>", "<relay-url>", "<role>"]` | A Nostr identity acting as a graph node (`from`, `to`, or `member`). Pubkeys merely mentioned in `.content` MUST use role `"mention"` (per [NIP-84](84.md)) so clients do not treat them as graph endpoints. |
 
 ### Endpoint Roles (`<role>`)
@@ -51,14 +51,15 @@ An event MAY combine multiple `"from"` and/or multiple `"to"` tags to form a **d
 
 ### Optional Context Hints (`"context"`)
 
-When an endpoint is a fine-grained Nostr anchor (such as a `kind:9802` text highlight or audio/video clip) pointing to an external webpage or media asset, publishers MAY include additional `r` or `i` tags with role `"context"` referencing the container URL or NIP-73 identifier:
+When an endpoint is a fine-grained Nostr anchor (such as a `kind:9802` text highlight or audio/video clip) pointing to an external webpage or media asset—or when an endpoint has alternate canonical mirrors (such as an arXiv preprint DOI/URL alongside a published journal DOI)—publishers MAY include additional `r` or `i` tags with role `"context"` referencing the container or mirror URL / NIP-73 identifier:
 
 ```json
 ["r", "https://example.com/article-a", "context"]
 ["i", "youtube:video:dQw4w9WgXcQ", "", "context"]
+["i", "doi:10.48550/arxiv.2607.24243", "https://arxiv.org/abs/2607.24243", "context"]
 ```
 
-Tags marked `"context"` are **not** endpoints; they exist solely as relay-indexed discovery hints so clients visiting a URL or media item can discover highlight-level connections in a single relay query without an extra round-trip.
+Tags marked `"context"` are **not** endpoints; they exist solely as relay-indexed discovery hints so clients visiting a container URL, media item, or mirror identifier can discover connections in a single relay query without misinterpreting the extra tags as separate endpoints of a hyperedge.
 
 ### Relation Type ([NIP-32](32.md) Labels)
 
@@ -263,6 +264,7 @@ Because `kind:9803` events can attach arbitrary links to any URL or Nostr event,
       - i
       - p
       - t
+      - k
     tags:
       - *etag
       - *atag
@@ -285,6 +287,10 @@ Because `kind:9803` events can attach arbitrary links to any URL or Nostr event,
           type: free
           required: true
       - name: t
+        next:
+          type: free
+          required: true
+      - name: k
         next:
           type: free
           required: true
