@@ -114,6 +114,7 @@ NIPs listed here are not a protocol checklist. Nothing forces any software to im
 - [NIP-B7: Blossom](B7.md)
 - ~~[NIP-BE: Nostr BLE Communications Protocol](BE.md) --- **unrecommended**: only implemented once and unclear whether it works, requires review~~
 - [NIP-C0: Code Snippets](C0.md)
+- [NIP-C3: Semantic Connections and Hyperedges](C3.md)
 - [NIP-C7: Chats](C7.md)
 - [NIP-CC: Geocaching](CC.md)
 - [NIP-CD: Slash Commands](CD.md)
